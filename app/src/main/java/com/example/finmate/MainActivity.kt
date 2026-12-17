@@ -37,7 +37,6 @@ import com.example.finmate.data.BudgetEntity
 import com.example.finmate.data.CategoryEntity
 import com.example.finmate.data.FinMateDatabase
 import com.example.finmate.data.FinanceDao
-import com.example.finmate.data.SavingGoalEntity
 import com.example.finmate.data.TransactionEntity
 import com.example.finmate.data.WalletEntity
 import com.google.android.material.appbar.MaterialToolbar
@@ -84,7 +83,6 @@ class MainActivity : AppCompatActivity() {
     private var categories: List<CategoryEntity> = emptyList()
     private var transactions: List<TransactionEntity> = emptyList()
     private var budgets: List<BudgetEntity> = emptyList()
-    private var goals: List<SavingGoalEntity> = emptyList()
 
     private val backupLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -174,7 +172,6 @@ class MainActivity : AppCompatActivity() {
             categories = dao.getCategories()
             transactions = dao.getTransactions()
             budgets = dao.getBudgets(currentMonthKey())
-            goals = dao.getGoals()
         }
         checkBudgetAlerts()
         renderPage()
@@ -227,19 +224,17 @@ class MainActivity : AppCompatActivity() {
             "transactions" to "Giao dịch",
             "wallets" to "Ví của tôi",
             "budgets" to "Ngân sách",
-            "goals" to "Mục tiêu tiết kiệm",
             "categories" to "Danh mục",
             "reports" to "Báo cáo tài chính",
             "profile" to "Tài khoản",
             "more" to "Tiện ích"
         )
         toolbar.title = titles[currentPage] ?: "FinMate"
-        fabAdd.visibility = if (currentPage in setOf("transactions", "wallets", "budgets", "goals", "categories")) View.VISIBLE else View.GONE
+        fabAdd.visibility = if (currentPage in setOf("transactions", "wallets", "budgets", "categories")) View.VISIBLE else View.GONE
         fabAdd.contentDescription = when (currentPage) {
             "transactions" -> "Thêm giao dịch"
             "wallets" -> "Thêm ví"
             "budgets" -> "Thêm ngân sách"
-            "goals" -> "Thêm mục tiêu"
             "categories" -> "Thêm danh mục"
             else -> "Thêm mới"
         }
@@ -261,7 +256,6 @@ class MainActivity : AppCompatActivity() {
             "transactions" -> renderTransactions(body)
             "wallets" -> renderWallets(body)
             "budgets" -> renderBudgets(body)
-            "goals" -> renderGoals(body)
             "categories" -> renderCategories(body)
             "reports" -> renderReports(body)
             "profile" -> renderProfile(body)
@@ -274,7 +268,6 @@ class MainActivity : AppCompatActivity() {
             "transactions" -> showTransactionDialog()
             "wallets" -> showWalletDialog()
             "budgets" -> showBudgetDialog()
-            "goals" -> showGoalDialog()
             "categories" -> showCategoryDialog()
         }
     }
@@ -548,36 +541,6 @@ class MainActivity : AppCompatActivity() {
         }.sumOf { it.amount }
     }
 
-    private fun renderGoals(body: LinearLayout) {
-        body.addView(text("Lập kế hoạch và theo dõi tiến độ tiết kiệm.", 14f, color(R.color.finmate_muted)))
-        space(body, 14)
-        if (goals.isEmpty()) emptyState(body, "Chưa có mục tiêu", "Tạo mục tiêu như mua laptop, du lịch hoặc quỹ dự phòng.")
-        goals.forEach { goal ->
-            val percent = if (goal.targetAmount <= 0) 0 else ((goal.savedAmount / goal.targetAmount) * 100).toInt().coerceIn(0, 100)
-            val content = column()
-            content.addView(text("🎯  ${goal.title}", 16f, color(R.color.finmate_text), true))
-            space(content, 8)
-            content.addView(row().apply {
-                addView(text(money(goal.savedAmount), 15f, color(R.color.finmate_primary), true), LinearLayout.LayoutParams(0, -2, 1f))
-                addView(text("${percent}%", 13f, color(R.color.finmate_muted), true))
-            })
-            val progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-                max = 100
-                this.progress = percent
-                progressTintList = ColorStateList.valueOf(color(R.color.finmate_primary))
-                progressBackgroundTintList = ColorStateList.valueOf(color(R.color.finmate_border))
-            }
-            space(content, 7)
-            content.addView(progress, LinearLayout.LayoutParams(-1, dp(8)))
-            space(content, 7)
-            content.addView(text("Mục tiêu: ${money(goal.targetAmount)}", 13f, color(R.color.finmate_muted)))
-            if (!goal.note.isNullOrBlank()) content.addView(text(goal.note, 12f, color(R.color.finmate_muted)))
-            val card = makeCard(body, content)
-            card.setOnClickListener { showGoalActions(goal) }
-            space(body, 9)
-        }
-    }
-
     private fun renderCategories(body: LinearLayout) {
         body.addView(text("Phân loại các khoản thu nhập và chi tiêu.", 14f, color(R.color.finmate_muted)))
         space(body, 14)
@@ -689,7 +652,6 @@ class MainActivity : AppCompatActivity() {
 
         val actions = listOf(
             Triple("Ngân sách", "Thiết lập giới hạn chi tiêu", "budgets"),
-            Triple("Mục tiêu tiết kiệm", "Theo dõi kế hoạch tích lũy", "goals"),
             Triple("Danh mục", "Tùy chỉnh nhóm thu và chi", "categories"),
             Triple("Tài khoản", "Cập nhật tên hiển thị", "profile")
         )
@@ -698,7 +660,6 @@ class MainActivity : AppCompatActivity() {
             val cardContent = row().apply {
                 addView(text(when (page) {
                     "budgets" -> "📊"
-                    "goals" -> "🎯"
                     "categories" -> "🗂️"
                     else -> "👤"
                 }, 25f))
@@ -1010,66 +971,6 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    private fun showGoalDialog() {
-        val form = column().apply { setPadding(dp(6), dp(4), dp(6), dp(2)) }
-        val titleInput = editField("Tên mục tiêu")
-        val targetInput = editField("Số tiền cần đạt", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val savedInput = editField("Số tiền đã tiết kiệm", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        savedInput.setText("0")
-        val noteInput = editField("Ghi chú (không bắt buộc)")
-        addFormField(form, "Tên mục tiêu", titleInput)
-        addFormField(form, "Số tiền mục tiêu (VND)", targetInput)
-        addFormField(form, "Đã tiết kiệm (VND)", savedInput)
-        addFormField(form, "Ghi chú", noteInput)
-        val dialog = AlertDialog.Builder(this).setTitle("Mục tiêu tiết kiệm")
-            .setView(wrapDialogContent(form)).setNegativeButton("Hủy", null).setPositiveButton("Tạo", null).create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val title = titleInput.text?.toString()?.trim().orEmpty()
-                val target = targetInput.text?.toString()?.trim()?.replace(',', '.')?.toDoubleOrNull()
-                val saved = savedInput.text?.toString()?.trim()?.replace(',', '.')?.toDoubleOrNull() ?: 0.0
-                if (title.isBlank() || target == null || target <= 0 || saved < 0) {
-                    Toast.makeText(this, "Vui lòng nhập tên và số tiền mục tiêu hợp lệ.", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
-                val goal = SavingGoalEntity(title = title, targetAmount = target, savedAmount = saved, note = noteInput.text?.toString()?.trim().orEmpty())
-                lifecycleScope.launch {
-                    withContext(Dispatchers.IO) { dao.insertGoal(goal) }
-                    dialog.dismiss()
-                    refreshData()
-                }
-            }
-        }
-        dialog.show()
-    }
-
-    private fun showGoalActions(goal: SavingGoalEntity) {
-        AlertDialog.Builder(this).setTitle(goal.title)
-            .setItems(arrayOf("Thêm tiền tiết kiệm", "Xóa mục tiêu", "Đóng")) { _, which ->
-                when (which) {
-                    0 -> {
-                        val input = editField("Số tiền muốn thêm", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-                        AlertDialog.Builder(this).setTitle("Nạp vào mục tiêu")
-                            .setView(wrapDialogContent(input)).setNegativeButton("Hủy", null)
-                            .setPositiveButton("Lưu") { _, _ ->
-                                val amount = input.text?.toString()?.trim()?.replace(',', '.')?.toDoubleOrNull()
-                                if (amount == null || amount <= 0) {
-                                    Toast.makeText(this, "Số tiền không hợp lệ.", Toast.LENGTH_SHORT).show()
-                                } else lifecycleScope.launch {
-                                    withContext(Dispatchers.IO) { dao.updateGoal(goal.copy(savedAmount = goal.savedAmount + amount)) }
-                                    refreshData()
-                                }
-                            }.show()
-                    }
-                    1 -> AlertDialog.Builder(this).setMessage("Xóa mục tiêu ${goal.title}?")
-                        .setNegativeButton("Hủy", null).setPositiveButton("Xóa") { _, _ -> lifecycleScope.launch {
-                            withContext(Dispatchers.IO) { dao.deleteGoal(goal) }
-                            refreshData()
-                        } }.show()
-                }
-            }.show()
-    }
-
     private fun showCategoryDialog(existing: CategoryEntity? = null) {
         val form = column().apply { setPadding(dp(6), dp(4), dp(6), dp(2)) }
         val nameInput = editField("Tên danh mục")
@@ -1127,7 +1028,6 @@ class MainActivity : AppCompatActivity() {
                 val allCategories = dao.getCategories()
                 val allTransactions = dao.getTransactions()
                 val allBudgets = dao.getAllBudgets()
-                val allGoals = dao.getGoals()
                 JSONObject().apply {
                     put("app", "FinMate")
                     put("version", 1)
@@ -1137,7 +1037,6 @@ class MainActivity : AppCompatActivity() {
                     put("categories", JSONArray().apply { allCategories.forEach { put(JSONObject().put("id", it.id).put("name", it.name).put("type", it.type)) } })
                     put("transactions", JSONArray().apply { allTransactions.forEach { put(JSONObject().put("id", it.id).put("title", it.title).put("amount", it.amount).put("type", it.type).put("category", it.category).put("walletId", it.walletId).put("note", it.note).put("date", it.date)) } })
                     put("budgets", JSONArray().apply { allBudgets.forEach { put(JSONObject().put("id", it.id).put("categoryName", it.categoryName).put("monthKey", it.monthKey).put("limitAmount", it.limitAmount)) } })
-                    put("goals", JSONArray().apply { allGoals.forEach { put(JSONObject().put("id", it.id).put("title", it.title).put("targetAmount", it.targetAmount).put("savedAmount", it.savedAmount).put("deadline", it.deadline).put("note", it.note)) } })
                 }.toString(2)
             }
             try {

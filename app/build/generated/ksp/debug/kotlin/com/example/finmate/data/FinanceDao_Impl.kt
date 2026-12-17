@@ -33,8 +33,6 @@ public class FinanceDao_Impl(
 
   private val __insertAdapterOfBudgetEntity: EntityInsertAdapter<BudgetEntity>
 
-  private val __insertAdapterOfSavingGoalEntity: EntityInsertAdapter<SavingGoalEntity>
-
   private val __deleteAdapterOfWalletEntity: EntityDeleteOrUpdateAdapter<WalletEntity>
 
   private val __deleteAdapterOfCategoryEntity: EntityDeleteOrUpdateAdapter<CategoryEntity>
@@ -43,15 +41,11 @@ public class FinanceDao_Impl(
 
   private val __deleteAdapterOfBudgetEntity: EntityDeleteOrUpdateAdapter<BudgetEntity>
 
-  private val __deleteAdapterOfSavingGoalEntity: EntityDeleteOrUpdateAdapter<SavingGoalEntity>
-
   private val __updateAdapterOfWalletEntity: EntityDeleteOrUpdateAdapter<WalletEntity>
 
   private val __updateAdapterOfCategoryEntity: EntityDeleteOrUpdateAdapter<CategoryEntity>
 
   private val __updateAdapterOfTransactionEntity: EntityDeleteOrUpdateAdapter<TransactionEntity>
-
-  private val __updateAdapterOfSavingGoalEntity: EntityDeleteOrUpdateAdapter<SavingGoalEntity>
   init {
     this.__db = __db
     this.__insertAdapterOfWalletEntity = object : EntityInsertAdapter<WalletEntity>() {
@@ -97,23 +91,6 @@ public class FinanceDao_Impl(
         statement.bindDouble(4, entity.limitAmount)
       }
     }
-    this.__insertAdapterOfSavingGoalEntity = object : EntityInsertAdapter<SavingGoalEntity>() {
-      protected override fun createQuery(): String = "INSERT OR ABORT INTO `savings_goals` (`id`,`title`,`targetAmount`,`savedAmount`,`deadline`,`note`) VALUES (nullif(?, 0),?,?,?,?,?)"
-
-      protected override fun bind(statement: SQLiteStatement, entity: SavingGoalEntity) {
-        statement.bindLong(1, entity.id)
-        statement.bindText(2, entity.title)
-        statement.bindDouble(3, entity.targetAmount)
-        statement.bindDouble(4, entity.savedAmount)
-        val _tmpDeadline: Long? = entity.deadline
-        if (_tmpDeadline == null) {
-          statement.bindNull(5)
-        } else {
-          statement.bindLong(5, _tmpDeadline)
-        }
-        statement.bindText(6, entity.note)
-      }
-    }
     this.__deleteAdapterOfWalletEntity = object : EntityDeleteOrUpdateAdapter<WalletEntity>() {
       protected override fun createQuery(): String = "DELETE FROM `wallets` WHERE `id` = ?"
 
@@ -139,13 +116,6 @@ public class FinanceDao_Impl(
       protected override fun createQuery(): String = "DELETE FROM `budgets` WHERE `id` = ?"
 
       protected override fun bind(statement: SQLiteStatement, entity: BudgetEntity) {
-        statement.bindLong(1, entity.id)
-      }
-    }
-    this.__deleteAdapterOfSavingGoalEntity = object : EntityDeleteOrUpdateAdapter<SavingGoalEntity>() {
-      protected override fun createQuery(): String = "DELETE FROM `savings_goals` WHERE `id` = ?"
-
-      protected override fun bind(statement: SQLiteStatement, entity: SavingGoalEntity) {
         statement.bindLong(1, entity.id)
       }
     }
@@ -185,24 +155,6 @@ public class FinanceDao_Impl(
         statement.bindLong(9, entity.id)
       }
     }
-    this.__updateAdapterOfSavingGoalEntity = object : EntityDeleteOrUpdateAdapter<SavingGoalEntity>() {
-      protected override fun createQuery(): String = "UPDATE OR ABORT `savings_goals` SET `id` = ?,`title` = ?,`targetAmount` = ?,`savedAmount` = ?,`deadline` = ?,`note` = ? WHERE `id` = ?"
-
-      protected override fun bind(statement: SQLiteStatement, entity: SavingGoalEntity) {
-        statement.bindLong(1, entity.id)
-        statement.bindText(2, entity.title)
-        statement.bindDouble(3, entity.targetAmount)
-        statement.bindDouble(4, entity.savedAmount)
-        val _tmpDeadline: Long? = entity.deadline
-        if (_tmpDeadline == null) {
-          statement.bindNull(5)
-        } else {
-          statement.bindLong(5, _tmpDeadline)
-        }
-        statement.bindText(6, entity.note)
-        statement.bindLong(7, entity.id)
-      }
-    }
   }
 
   public override suspend fun insertWallet(wallet: WalletEntity): Long = performSuspending(__db, false, true) { _connection ->
@@ -228,11 +180,6 @@ public class FinanceDao_Impl(
     __insertAdapterOfBudgetEntity.insert(_connection, budget)
   }
 
-  public override suspend fun insertGoal(goal: SavingGoalEntity): Long = performSuspending(__db, false, true) { _connection ->
-    val _result: Long = __insertAdapterOfSavingGoalEntity.insertAndReturnId(_connection, goal)
-    _result
-  }
-
   public override suspend fun deleteWallet(wallet: WalletEntity): Unit = performSuspending(__db, false, true) { _connection ->
     __deleteAdapterOfWalletEntity.handle(_connection, wallet)
   }
@@ -249,10 +196,6 @@ public class FinanceDao_Impl(
     __deleteAdapterOfBudgetEntity.handle(_connection, budget)
   }
 
-  public override suspend fun deleteGoal(goal: SavingGoalEntity): Unit = performSuspending(__db, false, true) { _connection ->
-    __deleteAdapterOfSavingGoalEntity.handle(_connection, goal)
-  }
-
   public override suspend fun updateWallet(wallet: WalletEntity): Unit = performSuspending(__db, false, true) { _connection ->
     __updateAdapterOfWalletEntity.handle(_connection, wallet)
   }
@@ -263,10 +206,6 @@ public class FinanceDao_Impl(
 
   public override suspend fun updateTransaction(transaction: TransactionEntity): Unit = performSuspending(__db, false, true) { _connection ->
     __updateAdapterOfTransactionEntity.handle(_connection, transaction)
-  }
-
-  public override suspend fun updateGoal(goal: SavingGoalEntity): Unit = performSuspending(__db, false, true) { _connection ->
-    __updateAdapterOfSavingGoalEntity.handle(_connection, goal)
   }
 
   public override suspend fun getWallets(): List<WalletEntity> {
@@ -421,46 +360,6 @@ public class FinanceDao_Impl(
           val _tmpLimitAmount: Double
           _tmpLimitAmount = _stmt.getDouble(_columnIndexOfLimitAmount)
           _item = BudgetEntity(_tmpId,_tmpCategoryName,_tmpMonthKey,_tmpLimitAmount)
-          _result.add(_item)
-        }
-        _result
-      } finally {
-        _stmt.close()
-      }
-    }
-  }
-
-  public override suspend fun getGoals(): List<SavingGoalEntity> {
-    val _sql: String = "SELECT * FROM savings_goals ORDER BY id DESC"
-    return performSuspending(__db, true, false) { _connection ->
-      val _stmt: SQLiteStatement = _connection.prepare(_sql)
-      try {
-        val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, "id")
-        val _columnIndexOfTitle: Int = getColumnIndexOrThrow(_stmt, "title")
-        val _columnIndexOfTargetAmount: Int = getColumnIndexOrThrow(_stmt, "targetAmount")
-        val _columnIndexOfSavedAmount: Int = getColumnIndexOrThrow(_stmt, "savedAmount")
-        val _columnIndexOfDeadline: Int = getColumnIndexOrThrow(_stmt, "deadline")
-        val _columnIndexOfNote: Int = getColumnIndexOrThrow(_stmt, "note")
-        val _result: MutableList<SavingGoalEntity> = mutableListOf()
-        while (_stmt.step()) {
-          val _item: SavingGoalEntity
-          val _tmpId: Long
-          _tmpId = _stmt.getLong(_columnIndexOfId)
-          val _tmpTitle: String
-          _tmpTitle = _stmt.getText(_columnIndexOfTitle)
-          val _tmpTargetAmount: Double
-          _tmpTargetAmount = _stmt.getDouble(_columnIndexOfTargetAmount)
-          val _tmpSavedAmount: Double
-          _tmpSavedAmount = _stmt.getDouble(_columnIndexOfSavedAmount)
-          val _tmpDeadline: Long?
-          if (_stmt.isNull(_columnIndexOfDeadline)) {
-            _tmpDeadline = null
-          } else {
-            _tmpDeadline = _stmt.getLong(_columnIndexOfDeadline)
-          }
-          val _tmpNote: String
-          _tmpNote = _stmt.getText(_columnIndexOfNote)
-          _item = SavingGoalEntity(_tmpId,_tmpTitle,_tmpTargetAmount,_tmpSavedAmount,_tmpDeadline,_tmpNote)
           _result.add(_item)
         }
         _result

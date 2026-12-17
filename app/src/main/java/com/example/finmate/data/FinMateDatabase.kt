@@ -13,10 +13,9 @@ import java.io.File
         WalletEntity::class,
         CategoryEntity::class,
         TransactionEntity::class,
-        BudgetEntity::class,
-        SavingGoalEntity::class
+        BudgetEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class FinMateDatabase : RoomDatabase() {
@@ -30,6 +29,13 @@ abstract class FinMateDatabase : RoomDatabase() {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("DROP TABLE IF EXISTS debts")
+            }
+        }
+
+        // v2 -> v3: bỏ bảng "mục tiêu tiết kiệm"
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS savings_goals")
             }
         }
 
@@ -49,7 +55,7 @@ abstract class FinMateDatabase : RoomDatabase() {
                         FinMateDatabase::class.java,
                         "finmate_$uid.db"
                     )
-                        .addMigrations(MIGRATION_1_2)
+                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                         .build().also {
                             INSTANCE = it
                             currentUid = uid

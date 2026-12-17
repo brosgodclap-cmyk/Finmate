@@ -60,18 +60,6 @@ interface FinanceDao {
     @Delete
     suspend fun deleteBudget(budget: BudgetEntity)
 
-    @Query("SELECT * FROM savings_goals ORDER BY id DESC")
-    suspend fun getGoals(): List<SavingGoalEntity>
-
-    @Insert
-    suspend fun insertGoal(goal: SavingGoalEntity): Long
-
-    @Update
-    suspend fun updateGoal(goal: SavingGoalEntity)
-
-    @Delete
-    suspend fun deleteGoal(goal: SavingGoalEntity)
-
     @Query("SELECT COUNT(*) FROM transactions WHERE walletId = :walletId")
     suspend fun countTransactionsForWallet(walletId: Long): Int
 

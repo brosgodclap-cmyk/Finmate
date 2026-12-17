@@ -32,7 +32,7 @@ public class FinMateDatabase_Impl : FinMateDatabase() {
   }
 
   protected override fun createOpenDelegate(): RoomOpenDelegate {
-    val _openDelegate: RoomOpenDelegate = object : RoomOpenDelegate(2, "23c0f3ae13a3bdde3fabb0a620be7662", "220e4669cb2dcfe3e6f3acb585bc06d2") {
+    val _openDelegate: RoomOpenDelegate = object : RoomOpenDelegate(3, "85d6dcd9524fabcf9e1aeafeb3d3f36e", "72f16b9296d671f3dc48d093f5175a15") {
       public override fun createAllTables(connection: SQLiteConnection) {
         connection.execSQL("CREATE TABLE IF NOT EXISTS `wallets` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `type` TEXT NOT NULL, `initialBalance` REAL NOT NULL)")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `categories` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `type` TEXT NOT NULL)")
@@ -40,9 +40,8 @@ public class FinMateDatabase_Impl : FinMateDatabase() {
         connection.execSQL("CREATE TABLE IF NOT EXISTS `transactions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `amount` REAL NOT NULL, `type` TEXT NOT NULL, `category` TEXT NOT NULL, `walletId` INTEGER NOT NULL, `note` TEXT NOT NULL, `date` INTEGER NOT NULL)")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `budgets` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `categoryName` TEXT NOT NULL, `monthKey` TEXT NOT NULL, `limitAmount` REAL NOT NULL)")
         connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_budgets_categoryName_monthKey` ON `budgets` (`categoryName`, `monthKey`)")
-        connection.execSQL("CREATE TABLE IF NOT EXISTS `savings_goals` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `targetAmount` REAL NOT NULL, `savedAmount` REAL NOT NULL, `deadline` INTEGER, `note` TEXT NOT NULL)")
         connection.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)")
-        connection.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '23c0f3ae13a3bdde3fabb0a620be7662')")
+        connection.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '85d6dcd9524fabcf9e1aeafeb3d3f36e')")
       }
 
       public override fun dropAllTables(connection: SQLiteConnection) {
@@ -50,7 +49,6 @@ public class FinMateDatabase_Impl : FinMateDatabase() {
         connection.execSQL("DROP TABLE IF EXISTS `categories`")
         connection.execSQL("DROP TABLE IF EXISTS `transactions`")
         connection.execSQL("DROP TABLE IF EXISTS `budgets`")
-        connection.execSQL("DROP TABLE IF EXISTS `savings_goals`")
       }
 
       public override fun onCreate(connection: SQLiteConnection) {
@@ -145,26 +143,6 @@ public class FinMateDatabase_Impl : FinMateDatabase() {
               | Found:
               |""".trimMargin() + _existingBudgets)
         }
-        val _columnsSavingsGoals: MutableMap<String, TableInfo.Column> = mutableMapOf()
-        _columnsSavingsGoals.put("id", TableInfo.Column("id", "INTEGER", true, 1, null, TableInfo.CREATED_FROM_ENTITY))
-        _columnsSavingsGoals.put("title", TableInfo.Column("title", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY))
-        _columnsSavingsGoals.put("targetAmount", TableInfo.Column("targetAmount", "REAL", true, 0, null, TableInfo.CREATED_FROM_ENTITY))
-        _columnsSavingsGoals.put("savedAmount", TableInfo.Column("savedAmount", "REAL", true, 0, null, TableInfo.CREATED_FROM_ENTITY))
-        _columnsSavingsGoals.put("deadline", TableInfo.Column("deadline", "INTEGER", false, 0, null, TableInfo.CREATED_FROM_ENTITY))
-        _columnsSavingsGoals.put("note", TableInfo.Column("note", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY))
-        val _foreignKeysSavingsGoals: MutableSet<TableInfo.ForeignKey> = mutableSetOf()
-        val _indicesSavingsGoals: MutableSet<TableInfo.Index> = mutableSetOf()
-        val _infoSavingsGoals: TableInfo = TableInfo("savings_goals", _columnsSavingsGoals, _foreignKeysSavingsGoals, _indicesSavingsGoals)
-        val _existingSavingsGoals: TableInfo = read(connection, "savings_goals")
-        if (!_infoSavingsGoals.equals(_existingSavingsGoals)) {
-          return RoomOpenDelegate.ValidationResult(false, """
-              |savings_goals(com.example.finmate.data.SavingGoalEntity).
-              | Expected:
-              |""".trimMargin() + _infoSavingsGoals + """
-              |
-              | Found:
-              |""".trimMargin() + _existingSavingsGoals)
-        }
         return RoomOpenDelegate.ValidationResult(true, null)
       }
     }
@@ -174,11 +152,11 @@ public class FinMateDatabase_Impl : FinMateDatabase() {
   protected override fun createInvalidationTracker(): InvalidationTracker {
     val _shadowTablesMap: MutableMap<String, String> = mutableMapOf()
     val _viewTables: MutableMap<String, Set<String>> = mutableMapOf()
-    return InvalidationTracker(this, _shadowTablesMap, _viewTables, "wallets", "categories", "transactions", "budgets", "savings_goals")
+    return InvalidationTracker(this, _shadowTablesMap, _viewTables, "wallets", "categories", "transactions", "budgets")
   }
 
   public override fun clearAllTables() {
-    super.performClear(false, "wallets", "categories", "transactions", "budgets", "savings_goals")
+    super.performClear(false, "wallets", "categories", "transactions", "budgets")
   }
 
   protected override fun getRequiredTypeConverterClasses(): Map<KClass<*>, List<KClass<*>>> {

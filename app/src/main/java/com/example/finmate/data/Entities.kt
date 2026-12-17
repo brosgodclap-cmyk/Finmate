@@ -44,13 +44,3 @@ data class BudgetEntity(
     val monthKey: String,
     val limitAmount: Double
 )
-
-@Entity(tableName = "savings_goals")
-data class SavingGoalEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val title: String,
-    val targetAmount: Double,
-    val savedAmount: Double = 0.0,
-    val deadline: Long? = null,
-    val note: String = ""
-)

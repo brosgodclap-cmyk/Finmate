@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="finmate_accent">#22A58F</color>
+    <color name="finmate_background">#F4F7F6</color>
+    <color name="finmate_border">#E5ECE9</color>
+    <color name="finmate_expense">#D95F69</color>
+    <color name="finmate_income">#15966F</color>
+    <color name="finmate_muted">#7A8985</color>
+    <color name="finmate_primary">#087F70</color>
+    <color name="finmate_primary_dark">#07594F</color>
+    <color name="finmate_surface">#FFFFFF</color>
+    <color name="finmate_text">#172B28</color>
+    <color name="finmate_warning">#D99A36</color>
+    <string name="app_name">FinMate</string>
+    <string name="gcm_defaultSenderId" translatable="false">119193878741</string>
+    <string name="google_api_key" translatable="false">AIzaSyDkMBmsJ2syIQfQDRJOo7mQB7GcdtyDmAE</string>
+    <string name="google_app_id" translatable="false">1:119193878741:android:c9ad60f7f196e9dbb7225c</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyDkMBmsJ2syIQfQDRJOo7mQB7GcdtyDmAE</string>
+    <string name="google_storage_bucket" translatable="false">finmate-57e3f.firebasestorage.app</string>
+    <string name="nav_home">Tổng quan</string>
+    <string name="nav_more">Thêm</string>
+    <string name="nav_reports">Báo cáo</string>
+    <string name="nav_transactions">Giao dịch</string>
+    <string name="nav_wallets">Ví</string>
+    <string name="project_id" translatable="false">finmate-57e3f</string>
+    <style name="Theme.FinMate" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/finmate_primary</item>
+        <item name="colorOnPrimary">@color/finmate_surface</item>
+        <item name="colorSecondary">@color/finmate_accent</item>
+        <item name="android:statusBarColor">@color/finmate_primary_dark</item>
+        <item name="android:navigationBarColor">@color/finmate_surface</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">@color/finmate_background</item>
+    </style>
+</resources>

@@ -1,0 +1,42 @@
+[
+    {
+        "merged": "com.example.finmate.app-debug-53:/drawable_ic_home.xml.flat",
+        "source": "com.example.finmate.app-main-55:/drawable/ic_home.xml"
+    },
+    {
+        "merged": "com.example.finmate.app-debug-53:/menu_main_bottom_nav.xml.flat",
+        "source": "com.example.finmate.app-main-55:/menu/main_bottom_nav.xml"
+    },
+    {
+        "merged": "com.example.finmate.app-debug-53:/drawable_ic_wallet.xml.flat",
+        "source": "com.example.finmate.app-main-55:/drawable/ic_wallet.xml"
+    },
+    {
+        "merged": "com.example.finmate.app-debug-53:/layout_activity_main.xml.flat",
+        "source": "com.example.finmate.app-main-55:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.example.finmate.app-debug-53:/drawable_ic_receipt.xml.flat",
+        "source": "com.example.finmate.app-main-55:/drawable/ic_receipt.xml"
+    },
+    {
+        "merged": "com.example.finmate.app-debug-53:/drawable_nav_item_color.xml.flat",
+        "source": "com.example.finmate.app-main-55:/drawable/nav_item_color.xml"
+    },
+    {
+        "merged": "com.example.finmate.app-debug-53:/drawable_ic_finmate.xml.flat",
+        "source": "com.example.finmate.app-main-55:/drawable/ic_finmate.xml"
+    },
+    {
+        "merged": "com.example.finmate.app-debug-53:/drawable_ic_more.xml.flat",
+        "source": "com.example.finmate.app-main-55:/drawable/ic_more.xml"
+    },
+    {
+        "merged": "com.example.finmate.app-debug-53:/drawable_ic_add.xml.flat",
+        "source": "com.example.finmate.app-main-55:/drawable/ic_add.xml"
+    },
+    {
+        "merged": "com.example.finmate.app-debug-53:/drawable_ic_chart.xml.flat",
+        "source": "com.example.finmate.app-main-55:/drawable/ic_chart.xml"
+    }
+]

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FinMate" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/finmate_primary</item>
+        <item name="colorOnPrimary">@color/finmate_surface</item>
+        <item name="colorSecondary">@color/finmate_accent</item>
+        <item name="android:statusBarColor">@color/finmate_primary_dark</item>
+        <item name="android:navigationBarColor">@color/finmate_surface</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">@color/finmate_background</item>
+    </style>
+</resources>

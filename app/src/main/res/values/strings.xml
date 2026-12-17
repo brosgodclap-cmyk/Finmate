@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FinMate</string>
+    <string name="nav_home">Tổng quan</string>
+    <string name="nav_transactions">Giao dịch</string>
+    <string name="nav_wallets">Ví</string>
+    <string name="nav_reports">Báo cáo</string>
+    <string name="nav_more">Thêm</string>
+</resources>
